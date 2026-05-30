@@ -1,0 +1,452 @@
+
+<!DOCTYPE html>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0c0f;--surface:#111418;--surface2:#181c22;--border:#252a33;
+  --up:#00d68f;--dn:#ff4d6d;--neut:#f5a623;--gold:#f0c040;--silver:#b0bec5;--btc:#f7931a;
+  --text:#e8eaf0;--text2:#7a8194;--text3:#4a5060;
+  --font:'Syne',sans-serif;--mono:'DM Mono',monospace;
+}
+body{background:var(--bg);color:var(--text);font-family:var(--font);padding:18px;min-height:100vh}
+h1{font-size:19px;font-weight:800;letter-spacing:-.02em;margin-bottom:2px}
+.sub{font-size:11px;color:var(--text2);font-family:var(--mono);margin-bottom:18px;letter-spacing:.04em}
+
+.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.tb{font-size:11px;padding:5px 13px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;font-family:var(--mono)}
+.tb.on{background:var(--surface2);color:var(--text);border-color:#404860}
+
+.section{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin-bottom:12px}
+.sec-label{font-size:10px;font-weight:600;letter-spacing:.1em;color:var(--text3);text-transform:uppercase;margin-bottom:12px;font-family:var(--mono);display:flex;align-items:center;gap:8px}
+.sec-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+@media(max-width:580px){.g2,.g3{grid-template-columns:1fr}}
+
+.inp{margin-bottom:11px}
+.inp label{font-size:11px;color:var(--text2);display:block;margin-bottom:4px;font-family:var(--mono)}
+.inp-row{display:flex;align-items:center;gap:8px}
+.inp-row input[type=range]{flex:1;height:3px}
+.inp-val{font-family:var(--mono);font-size:13px;font-weight:500;min-width:60px;text-align:right}
+input[type=range]{accent-color:var(--up)}
+
+.calc-btn{width:100%;padding:13px;background:var(--up);color:#000;font-family:var(--font);font-weight:800;font-size:14px;border:none;border-radius:8px;cursor:pointer;letter-spacing:-.01em;margin-top:6px;transition:opacity .15s}
+.calc-btn:hover{opacity:.82}
+
+/* RESULTS */
+.verdict{border-radius:10px;padding:16px 18px;margin-bottom:12px;border:1px solid transparent;transition:all .4s}
+.v-up{background:rgba(0,214,143,.08);border-color:rgba(0,214,143,.28)}
+.v-dn{background:rgba(255,77,109,.08);border-color:rgba(255,77,109,.28)}
+.v-neut{background:rgba(245,166,35,.08);border-color:rgba(245,166,35,.28)}
+.v-lbl{font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;font-family:var(--mono);margin-bottom:5px}
+.v-up .v-lbl{color:var(--up)} .v-dn .v-lbl{color:var(--dn)} .v-neut .v-lbl{color:var(--neut)}
+.v-main{font-size:24px;font-weight:800;letter-spacing:-.02em;margin-bottom:3px}
+.v-sub{font-size:12px;color:var(--text2);font-family:var(--mono);line-height:1.5}
+
+.ring-wrap{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.ring{position:relative;width:76px;height:76px;flex-shrink:0}
+.ring svg{transform:rotate(-90deg)}
+.ring-num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:17px;font-weight:500}
+.breakdown{flex:1}
+.sb{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;font-size:11px}
+.sb-name{color:var(--text2);font-family:var(--mono);min-width:90px}
+.sb-bw{flex:1;height:4px;background:var(--surface2);border-radius:2px;margin:0 8px;overflow:hidden}
+.sb-b{height:100%;border-radius:2px;transition:width .5s}
+.sb-n{font-family:var(--mono);font-size:11px;min-width:26px;text-align:right}
+
+.sector-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.sc{background:var(--surface2);border-radius:8px;padding:9px 11px;border:1px solid var(--border)}
+.sc-name{font-size:11px;font-weight:700;margin-bottom:2px}
+.sc-dir{font-size:11px;font-family:var(--mono)}
+.s-up{color:var(--up)}.s-dn{color:var(--dn)}.s-neut{color:var(--neut)}
+
+.asset-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.asset-card{background:var(--surface2);border-radius:8px;padding:10px 12px;border:1px solid var(--border);text-align:center}
+.ac-label{font-size:10px;color:var(--text3);font-family:var(--mono);margin-bottom:4px}
+.ac-val{font-size:15px;font-weight:700;font-family:var(--mono)}
+.ac-sig{font-size:10px;font-family:var(--mono);margin-top:2px}
+
+.risk-item{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--border);font-size:11px;font-family:var(--mono);line-height:1.5;color:var(--text2)}
+.risk-item:last-child{border-bottom:none}
+.ri-icon{flex-shrink:0;margin-top:1px}
+
+.hist-row{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--border);font-size:11px;font-family:var(--mono)}
+.hist-row:last-child{border-bottom:none}
+.h-ts{color:var(--text3);min-width:64px}.h-sc{min-width:30px;font-weight:500}.h-dir{min-width:80px}
+.h-bw{flex:1;height:3px;background:var(--surface2);border-radius:2px;overflow:hidden}
+.h-b{height:100%;border-radius:2px}
+
+.pill{display:inline-block;font-size:10px;font-weight:600;padding:2px 8px;border-radius:10px;font-family:var(--mono)}
+.pill-up{background:rgba(0,214,143,.15);color:var(--up)}
+.pill-dn{background:rgba(255,77,109,.15);color:var(--dn)}
+.pill-neut{background:rgba(245,166,35,.15);color:var(--neut)}
+
+.weight-legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.wl{font-size:10px;font-family:var(--mono);color:var(--text3)}
+</style>
+
+<div style="max-width:800px;margin:0 auto">
+<h1>Market Direction Analyzer <span style="font-size:13px;color:var(--text3);font-weight:400">v2.0</span></h1>
+<p class="sub">// FULL-SPECTRUM SIGNAL ENGINE — MACRO + GEO + COMMODITIES + CRYPTO + CHINA/RUSSIA</p>
+
+<div class="tabs">
+  <button class="tb on" onclick="tab('inputs',this)">Inputs</button>
+  <button class="tb" onclick="tab('result',this)" id="t-result">Analysis</button>
+  <button class="tb" onclick="tab('history',this)">History</button>
+  <button class="tb" onclick="tab('weights',this)">Weights</button>
+</div>
+
+<!-- ═══ INPUTS ═══ -->
+<div id="p-inputs">
+
+  <div class="g2">
+    <div class="section">
+      <div class="sec-label"><span class="sec-dot" style="background:#f5a623"></span>Macro indicators</div>
+      <div class="inp"><label>Oil — Brent (USD/bbl)</label><div class="inp-row"><input type="range" id="oil" min="40" max="160" value="105" oninput="rv('oil','$','',' /bbl')"><span class="inp-val" id="v-oil">$105/bbl</span></div></div>
+      <div class="inp"><label>Fed funds rate (%)</label><div class="inp-row"><input type="range" id="ffr" min="0" max="8" step="0.25" value="3.5" oninput="rv('ffr','','%','')"><span class="inp-val" id="v-ffr">3.5%</span></div></div>
+      <div class="inp"><label>CPI inflation (%)</label><div class="inp-row"><input type="range" id="cpi" min="0" max="10" step="0.1" value="3.1" oninput="rv('cpi','','%','')"><span class="inp-val" id="v-cpi">3.1%</span></div></div>
+      <div class="inp"><label>10-yr Treasury yield (%)</label><div class="inp-row"><input type="range" id="t10" min="1" max="8" step="0.1" value="4.5" oninput="rv('t10','','%','')"><span class="inp-val" id="v-t10">4.5%</span></div></div>
+      <div class="inp"><label>VIX (fear index)</label><div class="inp-row"><input type="range" id="vix" min="10" max="80" value="22" oninput="rv('vix','','','')"><span class="inp-val" id="v-vix">22</span></div></div>
+    </div>
+
+    <div class="section">
+      <div class="sec-label"><span class="sec-dot" style="background:#378add"></span>Sector flow signals</div>
+      <div class="inp"><label>Energy (XLE) YTD %</label><div class="inp-row"><input type="range" id="eytd" min="-30" max="60" value="34" oninput="rvp('eytd')"><span class="inp-val" id="v-eytd">+34%</span></div></div>
+      <div class="inp"><label>SaaS / IGV ETF YTD %</label><div class="inp-row"><input type="range" id="sytd" min="-50" max="30" value="-22" oninput="rvp('sytd')"><span class="inp-val" id="v-sytd">-22%</span></div></div>
+      <div class="inp"><label>Semiconductors (SOXX) YTD %</label><div class="inp-row"><input type="range" id="semi" min="-40" max="80" value="22" oninput="rvp('semi')"><span class="inp-val" id="v-semi">+22%</span></div></div>
+      <div class="inp"><label>Value vs Growth ratio (1=equal)</label><div class="inp-row"><input type="range" id="vg" min="0.5" max="2" step="0.05" value="1.35" oninput="rv('vg','','x','')"><span class="inp-val" id="v-vg">1.35x</span></div></div>
+      <div class="inp"><label>Cyclical inflow share (%)</label><div class="inp-row"><input type="range" id="cyc" min="20" max="90" value="65" oninput="rv('cyc','','%','')"><span class="inp-val" id="v-cyc">65%</span></div></div>
+    </div>
+  </div>
+
+  <!-- PRECIOUS METALS + CRYPTO -->
+  <div class="section">
+    <div class="sec-label"><span class="sec-dot" style="background:#f0c040"></span>Precious metals & crypto</div>
+    <div class="g3">
+      <div>
+        <div class="inp"><label>Gold price (USD/oz)</label><div class="inp-row"><input type="range" id="gold" min="1200" max="4500" step="10" value="3200" oninput="rv('gold','$','',' /oz')"><span class="inp-val" id="v-gold">$3200/oz</span></div></div>
+        <div class="inp"><label>Gold momentum (MoM % change)</label><div class="inp-row"><input type="range" id="goldm" min="-15" max="20" step="0.5" value="4" oninput="rvp('goldm')"><span class="inp-val" id="v-goldm">+4%</span></div></div>
+      </div>
+      <div>
+        <div class="inp"><label>Silver price (USD/oz)</label><div class="inp-row"><input type="range" id="silv" min="15" max="100" step="0.5" value="34" oninput="rv('silv','$','',' /oz')"><span class="inp-val" id="v-silv">$34/oz</span></div></div>
+        <div class="inp"><label>Gold/Silver ratio (lower=risk on)</label><div class="inp-row"><input type="range" id="gsr" min="40" max="120" step="1" value="80" oninput="rv('gsr','','','')"><span class="inp-val" id="v-gsr">80</span></div></div>
+      </div>
+      <div>
+        <div class="inp"><label>Bitcoin price (USD)</label><div class="inp-row"><input type="range" id="btc" min="20000" max="200000" step="1000" value="105000" oninput="rv('btc','$','','',true)"><span class="inp-val" id="v-btc">$105K</span></div></div>
+        <div class="inp"><label>BTC 30-day momentum</label><div class="inp-row"><input type="range" id="btcm" min="-50" max="80" step="1" value="12" oninput="rvp('btcm')"><span class="inp-val" id="v-btcm">+12%</span></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHINA + RUSSIA -->
+  <div class="g2">
+    <div class="section">
+      <div class="sec-label"><span class="sec-dot" style="background:#e24b4a"></span>China economy</div>
+      <div class="inp"><label>China GDP growth rate (%)</label><div class="inp-row"><input type="range" id="cngdp" min="0" max="10" step="0.1" value="4.5" oninput="rv('cngdp','','%','')"><span class="inp-val" id="v-cngdp">4.5%</span></div></div>
+      <div class="inp"><label>China PMI (Manufacturing)</label><div class="inp-row"><input type="range" id="cnpmi" min="40" max="58" step="0.5" value="49.5" oninput="rv('cnpmi','','','')"><span class="inp-val" id="v-cnpmi">49.5</span></div></div>
+      <div class="inp"><label>USD/CNY rate (higher = weaker yuan)</label><div class="inp-row"><input type="range" id="cny" min="6.5" max="8.5" step="0.05" value="7.25" oninput="rv('cny','','','')"><span class="inp-val" id="v-cny">7.25</span></div></div>
+      <div class="inp"><label>China–US trade tension (0=low, 10=high)</label><div class="inp-row"><input type="range" id="cntens" min="0" max="10" step="1" value="7" oninput="rv('cntens','','','/10')"><span class="inp-val" id="v-cntens">7/10</span></div></div>
+      <div class="inp"><label>China stimulus confidence (0–10)</label><div class="inp-row"><input type="range" id="cnstim" min="0" max="10" step="1" value="5" oninput="rv('cnstim','','','/10')"><span class="inp-val" id="v-cnstim">5/10</span></div></div>
+    </div>
+
+    <div class="section">
+      <div class="sec-label"><span class="sec-dot" style="background:#7f77dd"></span>Russia / Ukraine conflict</div>
+      <div class="inp"><label>Conflict intensity (0=ceasefire, 10=escalation)</label><div class="inp-row"><input type="range" id="rus" min="0" max="10" step="1" value="6" oninput="rv('rus','','','/10')"><span class="inp-val" id="v-rus">6/10</span></div></div>
+      <div class="inp"><label>European energy supply risk (0–10)</label><div class="inp-row"><input type="range" id="euenrg" min="0" max="10" step="1" value="6" oninput="rv('euenrg','','','/10')"><span class="inp-val" id="v-euenrg">6/10</span></div></div>
+      <div class="inp"><label>NATO defense spending momentum (0–10)</label><div class="inp-row"><input type="range" id="nato" min="0" max="10" step="1" value="8" oninput="rv('nato','','','/10')"><span class="inp-val" id="v-nato">8/10</span></div></div>
+      <div class="inp"><label>Sanctions pressure on Russia (0–10)</label><div class="inp-row"><input type="range" id="sanc" min="0" max="10" step="1" value="7" oninput="rv('sanc','','','/10')"><span class="inp-val" id="v-sanc">7/10</span></div></div>
+      <div class="inp"><label>Ceasefire probability (0=none, 10=imminent)</label><div class="inp-row"><input type="range" id="peace" min="0" max="10" step="1" value="3" oninput="rv('peace','','','/10')"><span class="inp-val" id="v-peace">3/10</span></div></div>
+    </div>
+  </div>
+
+  <!-- GEOPOLITICAL CATALYSTS -->
+  <div class="section">
+    <div class="sec-label"><span class="sec-dot" style="background:#d85a30"></span>Geopolitical & AI catalysts</div>
+    <div class="g3">
+      <div class="inp"><label>Iran conflict intensity (0–10)</label><div class="inp-row"><input type="range" id="iran" min="0" max="10" step="1" value="8" oninput="rv('iran','','','/10')"><span class="inp-val" id="v-iran">8/10</span></div></div>
+      <div class="inp"><label>AI capex conviction (0–10)</label><div class="inp-row"><input type="range" id="aicap" min="0" max="10" step="1" value="7" oninput="rv('aicap','','','/10')"><span class="inp-val" id="v-aicap">7/10</span></div></div>
+      <div class="inp"><label>SaaS recovery signal (0–10)</label><div class="inp-row"><input type="range" id="saas" min="0" max="10" step="1" value="2" oninput="rv('saas','','','/10')"><span class="inp-val" id="v-saas">2/10</span></div></div>
+    </div>
+  </div>
+
+  <button class="calc-btn" onclick="calc()">Calculate Market Direction →</button>
+</div>
+
+<!-- ═══ RESULT ═══ -->
+<div id="p-result" style="display:none">
+  <div id="vbox" class="verdict v-neut">
+    <div class="v-lbl" id="vl">—</div>
+    <div class="v-main" id="vm">—</div>
+    <div class="v-sub" id="vs">Run calculation first</div>
+  </div>
+
+  <!-- asset signal pills -->
+  <div class="asset-row" id="asset-row"></div>
+
+  <div class="g2">
+    <div class="section">
+      <div class="sec-label"><span class="sec-dot" style="background:var(--up)"></span>Composite score</div>
+      <div class="ring-wrap">
+        <div class="ring">
+          <svg width="76" height="76" viewBox="0 0 76 76">
+            <circle cx="38" cy="38" r="30" fill="none" stroke="#252a33" stroke-width="6"/>
+            <circle id="ring-arc" cx="38" cy="38" r="30" fill="none" stroke="var(--up)" stroke-width="6" stroke-linecap="round"
+              stroke-dasharray="188.5" stroke-dashoffset="188.5" style="transition:stroke-dashoffset .6s,stroke .4s"/>
+          </svg>
+          <div class="ring-num" id="ring-num">0</div>
+        </div>
+        <div class="breakdown" id="breakdown"></div>
+      </div>
+      <div class="weight-legend" id="wleg"></div>
+    </div>
+
+    <div class="section">
+      <div class="sec-label"><span class="sec-dot" style="background:#378add"></span>Sector direction map</div>
+      <div class="sector-grid" id="smap"></div>
+    </div>
+  </div>
+
+  <div class="section" style="margin-top:0">
+    <div class="sec-label"><span class="sec-dot" style="background:var(--dn)"></span>Active reversal risks</div>
+    <div id="risks"></div>
+  </div>
+</div>
+
+<!-- ═══ HISTORY ═══ -->
+<div id="p-history" style="display:none">
+  <div class="section"><div class="sec-label">Calculation log</div><div id="hlist"><p style="font-size:12px;color:var(--text3);font-family:var(--mono);padding:8px 0">No history — run a calculation first.</p></div></div>
+</div>
+
+<!-- ═══ WEIGHTS ═══ -->
+<div id="p-weights" style="display:none">
+  <div class="section">
+    <div class="sec-label">Signal weight table</div>
+    <table style="width:100%;font-size:12px;font-family:var(--mono);border-collapse:collapse">
+      <thead><tr style="border-bottom:1px solid var(--border)">
+        <th style="text-align:left;padding:7px 8px;color:var(--text3)">Module</th>
+        <th style="text-align:left;padding:7px 8px;color:var(--text3)">Inputs included</th>
+        <th style="text-align:right;padding:7px 8px;color:var(--text3)">Weight</th>
+      </tr></thead>
+      <tbody id="wtbody"></tbody>
+    </table>
+    <p style="font-size:11px;color:var(--text3);margin-top:12px;font-family:var(--mono);line-height:1.6">Weights reflect the 2026 market regime: geopolitical premium (Iran + Russia) elevated, commodity signals amplified, SaaS downweighted structurally. Adjust scenario by moving sliders — the composite auto-rebalances.</p>
+  </div>
+</div>
+
+</div>
+
+<script>
+const hist=[];
+const WEIGHTS=[
+  {name:'Macro',w:.20,desc:'Oil, Fed rate, CPI, T10, VIX'},
+  {name:'Sector flows',w:.18,desc:'Energy/SaaS/Semi YTD, Value/Growth, Cyclical share'},
+  {name:'Precious metals',w:.12,desc:'Gold price & momentum, Silver, Gold/Silver ratio'},
+  {name:'Crypto / risk',w:.08,desc:'Bitcoin price & 30-day momentum'},
+  {name:'China economy',w:.15,desc:'GDP, PMI, CNY, trade tension, stimulus'},
+  {name:'Russia/Ukraine',w:.12,desc:'Conflict intensity, EU energy risk, NATO, sanctions, ceasefire'},
+  {name:'AI infra',w:.10,desc:'AI capex conviction, semiconductor trend'},
+  {name:'SaaS recovery',w:.05,desc:'SaaS recovery signal + IGV YTD'},
+];
+
+function rv(id,pre,suf,suf2,abbr){
+  const v=parseFloat(document.getElementById(id).value);
+  let txt = pre+(abbr? (v>=1000?(v/1000).toFixed(0)+'K':v) :v)+suf+suf2;
+  document.getElementById('v-'+id).textContent=txt;
+}
+function rvp(id){
+  const v=parseFloat(document.getElementById(id).value);
+  document.getElementById('v-'+id).textContent=(v>=0?'+':'')+v+'%';
+}
+
+function g(id){return parseFloat(document.getElementById(id).value);}
+function clamp(v,lo,hi){return Math.max(lo,Math.min(hi,v));}
+
+function calc(){
+  const oil=g('oil'),ffr=g('ffr'),cpi=g('cpi'),t10=g('t10'),vix=g('vix');
+  const eytd=g('eytd'),sytd=g('sytd'),semi=g('semi'),vgr=g('vg'),cyc=g('cyc');
+  const gold=g('gold'),goldm=g('goldm'),silv=g('silv'),gsr=g('gsr');
+  const btc=g('btc'),btcm=g('btcm');
+  const cngdp=g('cngdp'),cnpmi=g('cnpmi'),cny=g('cny'),cntens=g('cntens'),cnstim=g('cnstim');
+  const rus=g('rus'),euenrg=g('euenrg'),nato=g('nato'),sanc=g('sanc'),peace=g('peace');
+  const iran=g('iran'),aicap=g('aicap'),saas=g('saas');
+
+  // ── MACRO (0-100) ──
+  let macro=50;
+  macro -= oil>100?(oil-100)*.35:0; macro += oil<70?(70-oil)*.25:0;
+  macro -= ffr>4.5?(ffr-4.5)*8:0; macro += ffr<3?(3-ffr)*7:0;
+  macro -= cpi>3.5?(cpi-3.5)*5:0; macro += cpi<2.5?(2.5-cpi)*4:0;
+  macro -= t10>5?(t10-5)*6:0; macro += t10<3.5?(3.5-t10)*4:0;
+  macro -= vix>30?(vix-30)*.8:0; macro += vix<18?(18-vix)*1.2:0;
+  macro=clamp(macro,0,100);
+
+  // ── SECTOR FLOWS (0-100) ──
+  let flow=50;
+  flow += eytd>0?Math.min(eytd,45)*.45:eytd*.4;
+  flow += sytd>0?sytd*.3:Math.max(sytd,-45)*.45;
+  flow += semi>0?Math.min(semi,45)*.35:semi*.3;
+  flow += (vgr-1)*14; flow += (cyc-47)*.38;
+  flow=clamp(flow,0,100);
+
+  // ── PRECIOUS METALS (0-100) ──
+  // High gold = fear/inflation hedge = risk-off signal (bearish for equities broad, bullish energy/defense)
+  let metals=50;
+  // Gold above $2500 = fear signal; above $3500 = extreme fear
+  if(gold>2500) metals -= (gold-2500)/100*3;
+  if(gold<2000) metals += (2000-gold)/100*2;
+  metals += goldm>5?8:goldm<-5?-8:goldm*.5; // momentum
+  // Silver leading vs gold: low GSR = risk-on
+  metals += gsr<70?10:gsr>90?-10:(80-gsr)*.3;
+  metals=clamp(metals,0,100);
+
+  // ── CRYPTO / RISK (0-100) ──
+  // BTC as risk-on barometer
+  let crypto=50;
+  crypto += btc>80000?10:btc<40000?-15:0;
+  crypto += btc>120000?8:0;
+  crypto += btcm>15?10:btcm>5?5:btcm<-20?-15:btcm<-10?-8:0;
+  // BTC falling fast with gold rising = real risk-off
+  if(btcm<-15&&goldm>5) crypto-=12;
+  crypto=clamp(crypto,0,100);
+
+  // ── CHINA (0-100) ──
+  let china=50;
+  china += (cngdp-4.5)*7; // neutral at 4.5%
+  china += (cnpmi-50)*3.5; // 50 = neutral
+  china -= (cny-7)*8; // stronger yuan (lower) = positive
+  china -= cntens*4;
+  china += cnstim*4;
+  china=clamp(china,0,100);
+
+  // ── RUSSIA (0-100) ──
+  // High conflict = energy up, industrials up, risk-off for equities broadly
+  let russia=50;
+  russia -= rus*3.5;
+  russia -= euenrg*2.5;
+  russia += nato*2; // defense spending positive for industrials
+  russia -= sanc*1.5;
+  russia += peace*4.5; // ceasefire probability boosts equities
+  russia=clamp(russia,0,100);
+
+  // ── AI INFRA (0-100) ──
+  let ai=clamp(aicap*9+(semi>10?15:0)+(semi>25?8:0),0,100);
+
+  // ── SAAS RECOVERY (0-100) ──
+  let saasScore=clamp(saas*9+(sytd>-10?15:0),0,100);
+
+  // ── COMPOSITE ──
+  const wScores=[macro,flow,metals,crypto,china,russia,ai,saasScore];
+  const composite=Math.round(WEIGHTS.reduce((s,w,i)=>s+w.w*wScores[i],0));
+
+  // ── DIRECTION ──
+  let dir,cls,sub;
+  if(composite>=70){dir='STRONGLY BULLISH';cls='v-up';sub='Risk-on regime confirmed. Broad market uptrend with cyclical leadership.';}
+  else if(composite>=58){dir='BULLISH';cls='v-up';sub='Positive bias. Cyclical rotation intact. Selective positioning favored.';}
+  else if(composite>=48){dir='CAUTIOUSLY BULLISH';cls='v-up';sub='Mild tailwind. High sector dispersion — pick winners carefully.';}
+  else if(composite>=40){dir='NEUTRAL / MIXED';cls='v-neut';sub='Conflicting signals across modules. Range-bound market likely.';}
+  else if(composite>=30){dir='CAUTIOUSLY BEARISH';cls='v-dn';sub='Risk-off tilt. Defensive positioning and capital preservation.';}
+  else{dir='BEARISH';cls='v-dn';sub='Multiple modules flashing red. Significant downside risk.';}
+
+  // Render verdict
+  const vb=document.getElementById('vbox');
+  vb.className='verdict '+cls;
+  document.getElementById('vl').textContent='Market direction — composite '+composite+'/100';
+  document.getElementById('vm').textContent=dir;
+  document.getElementById('vs').textContent=sub;
+
+  // Ring
+  const arc=document.getElementById('ring-arc');
+  arc.style.strokeDashoffset=188.5-(composite/100)*188.5;
+  arc.style.stroke=composite>=48?'var(--up)':composite>=40?'var(--neut)':'var(--dn)';
+  document.getElementById('ring-num').textContent=composite;
+
+  // Breakdown bars
+  const names=['Macro','Sector flows','Metals','Crypto','China','Russia/UA','AI infra','SaaS'];
+  let bhtml='';
+  wScores.forEach((sc,i)=>{
+    const col=sc>=52?'var(--up)':sc>=40?'var(--neut)':'var(--dn)';
+    bhtml+=`<div class="sb"><span class="sb-name">${names[i]}</span><div class="sb-bw"><div class="sb-b" style="width:${sc}%;background:${col}"></div></div><span class="sb-n" style="color:${col}">${Math.round(sc)}</span></div>`;
+  });
+  document.getElementById('breakdown').innerHTML=bhtml;
+
+  // Asset signal pills
+  const goldSig=gold>3000?{t:'GOLD FEAR',c:'pill-dn'}:gold<2200?{t:'GOLD CHEAP',c:'pill-up'}:{t:'GOLD NEUTRAL',c:'pill-neut'};
+  const silvSig=gsr<70?{t:'SILVER LEADS',c:'pill-up'}:gsr>90?{t:'GSR HIGH',c:'pill-dn'}:{t:'SILVER NEUTRAL',c:'pill-neut'};
+  const btcSig=btcm>10?{t:'BTC RISK-ON',c:'pill-up'}:btcm<-15?{t:'BTC RISK-OFF',c:'pill-dn'}:{t:'BTC NEUTRAL',c:'pill-neut'};
+  document.getElementById('asset-row').innerHTML=`
+    <div class="asset-card"><div class="ac-label">Gold</div><div class="ac-val" style="color:var(--gold)">$${gold.toLocaleString()}</div><div class="ac-sig"><span class="pill ${goldSig.c}">${goldSig.t}</span></div></div>
+    <div class="asset-card"><div class="ac-label">Silver</div><div class="ac-val" style="color:var(--silver)">$${silv}</div><div class="ac-sig"><span class="pill ${silvSig.c}">${silvSig.t} · GSR ${gsr}</span></div></div>
+    <div class="asset-card"><div class="ac-label">Bitcoin</div><div class="ac-val" style="color:var(--btc)">$${btc>=1000?(btc/1000).toFixed(0)+'K':btc}</div><div class="ac-sig"><span class="pill ${btcSig.c}">${btcSig.t}</span></div></div>`;
+
+  // Sector map
+  const sectors=[
+    {n:'Energy',sc:clamp(30+iran*5+(oil-80)*.3+rus*2,0,100)},
+    {n:'AI Infra / Semis',sc:ai},
+    {n:'Industrials',sc:clamp(40+nato*4+macro*.35,0,100)},
+    {n:'Utilities',sc:clamp(35+aicap*4+euenrg*2,0,100)},
+    {n:'Materials',sc:clamp(45+(china-50)*.4+rus*1.5,0,100)},
+    {n:'SaaS / Software',sc:saasScore},
+    {n:'Financials',sc:clamp(50+(4-ffr)*7+(cngdp-4)*3,0,100)},
+    {n:'Comm. Services',sc:clamp(50+saas*2+semi*.3+(btcm*.2),0,100)},
+    {n:'Consumer Disc.',sc:clamp(55-(oil-80)*.25-(cpi-2)*5+china*.1,0,100)},
+    {n:'Healthcare',sc:clamp(50-vix*.3+macro*.1,0,100)},
+  ];
+  let sm='';
+  sectors.forEach(s=>{
+    const cl=s.sc>=55?'s-up':s.sc>=42?'s-neut':'s-dn';
+    const ar=s.sc>=55?'↑':s.sc>=42?'→':'↓';
+    sm+=`<div class="sc"><div class="sc-name">${s.n}</div><div class="sc-dir ${cl}">${ar} ${Math.round(s.sc)}/100</div></div>`;
+  });
+  document.getElementById('smap').innerHTML=sm;
+
+  // Risks
+  const rks=[];
+  if(iran>=7) rks.push({i:'⚡',t:'Iran at peak — ceasefire collapses energy sector rapidly (-15-25%)'});
+  if(peace>=6) rks.push({i:'🕊',t:'Russia ceasefire imminent — EU energy recovers, defense stocks drop'});
+  if(rus<=3) rks.push({i:'📉',t:'Russia de-escalation — NATO spending drops, industrials lose catalyst'});
+  if(ffr>=4.5) rks.push({i:'🏦',t:'High rates — surprise Fed cut would spike SaaS/growth +15-20% overnight'});
+  if(gold>3200&&btcm<-10) rks.push({i:'🔴',t:'Gold up + BTC falling = classic risk-off flight — equities under pressure'});
+  if(gold>3000&&goldm>8) rks.push({i:'📊',t:'Gold surging fast — signals systemic fear or inflation surprise'});
+  if(cngdp<4) rks.push({i:'🇨🇳',t:'China GDP below 4% — global demand contraction risk, commodities pressure'});
+  if(cnpmi<48) rks.push({i:'🏭',t:'China PMI in contraction — supply chain and materials sector headwind'});
+  if(cntens>=8) rks.push({i:'🚢',t:'China-US trade war peak — tariff shock could reverse industrial rally'});
+  if(cnstim>=8) rks.push({i:'💹',t:'China stimulus surge — Materials, Energy, Copper could spike sharply'});
+  if(aicap>=8) rks.push({i:'💾',t:'AI capex at max — efficiency breakthrough would crash semis -20%+'});
+  if(saas>=7) rks.push({i:'↩',t:'Strong SaaS recovery signal — could trigger sharp software sector bounce'});
+  if(vix>30) rks.push({i:'⚠',t:'VIX elevated — risk of rapid broad de-risking event'});
+  if(gsr>95) rks.push({i:'🥈',t:'Gold/Silver ratio very high — silver historically mean-reverts, signals economic distress'});
+  if(btcm>30) rks.push({i:'₿',t:'BTC parabolic — crypto euphoria often precedes risk-off reversal'});
+
+  let rhtml=rks.length?rks.map(r=>`<div class="risk-item"><span class="ri-icon">${r.i}</span><span>${r.t}</span></div>`).join('')
+    :'<p style="font-size:12px;color:var(--text3);font-family:var(--mono);padding:8px 0">No critical risks flagged at current inputs.</p>';
+  document.getElementById('risks').innerHTML=rhtml;
+
+  // History
+  const now=new Date();
+  const ts=now.getHours().toString().padStart(2,'0')+':'+now.getMinutes().toString().padStart(2,'0')+':'+now.getSeconds().toString().padStart(2,'0');
+  hist.unshift({ts,composite,dir,cls});
+  let hh=hist.slice(0,12).map(r=>{
+    const col=r.composite>=48?'var(--up)':r.composite>=40?'var(--neut)':'var(--dn)';
+    return `<div class="hist-row"><span class="h-ts">${r.ts}</span><span class="h-sc" style="color:${col}">${r.composite}</span><span class="h-dir" style="color:${col}">${r.dir}</span><div class="h-bw"><div class="h-b" style="width:${r.composite}%;background:${col}"></div></div></div>`;
+  }).join('');
+  document.getElementById('hlist').innerHTML=hh;
+
+  // Weights tab
+  let wt=WEIGHTS.map(w=>`<tr style="border-bottom:1px solid var(--border)"><td style="padding:7px 8px;color:var(--text)">${w.name}</td><td style="padding:7px 8px;color:var(--text2)">${w.desc}</td><td style="padding:7px 8px;color:var(--up);text-align:right">${(w.w*100).toFixed(0)}%</td></tr>`).join('');
+  document.getElementById('wtbody').innerHTML=wt;
+
+  tab('result', document.getElementById('t-result'));
+}
+
+function tab(id, btn){
+  ['inputs','result','history','weights'].forEach(p=>document.getElementById('p-'+p).style.display='none');
+  document.querySelectorAll('.tb').forEach(b=>b.classList.remove('on'));
+  document.getElementById('p-'+id).style.display='';
+  btn.classList.add('on');
+}
+
+// init weights table immediately
+let wt=WEIGHTS.map(w=>`<tr style="border-bottom:1px solid var(--border)"><td style="padding:7px 8px;color:var(--text)">${w.name}</td><td style="padding:7px 8px;color:var(--text2)">${w.desc}</td><td style="padding:7px 8px;color:var(--up);text-align:right">${(w.w*100).toFixed(0)}%</td></tr>`).join('');
+document.getElementById('wtbody').innerHTML=wt;
+</script>
